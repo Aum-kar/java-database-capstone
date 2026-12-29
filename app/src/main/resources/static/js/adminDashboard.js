@@ -1,72 +1,135 @@
-/*
-  This script handles the admin dashboard functionality for managing doctors:
-  - Loads all doctor cards
-  - Filters doctors by name, time, or specialty
-  - Adds a new doctor via modal form
 
+import { openModal } from "./components/modals.js";
+import { getDoctors, filterDoctors, saveDoctor } from "./services/doctorServices.js";
+import { createDoctorCard } from "./components/doctorCard.js";
 
-  Attach a click listener to the "Add Doctor" button
-  When clicked, it opens a modal form using openModal('addDoctor')
+// Open Add Doctor modal
+document.addEventListener("DOMContentLoaded", () => {
+  const addDocBtn = document.getElementById("addDocBtn");
 
+  if (addDocBtn) {
+    addDocBtn.addEventListener("click", () => {
+      openModal("addDoctor");
+    });
+  }
 
-  When the DOM is fully loaded:
-    - Call loadDoctorCards() to fetch and display all doctors
+  // Load all doctors when the page loads
+  loadDoctorCards();
 
+  // Attach search and filter event listeners
+  const searchBar = document.getElementById("searchBar");
+  const filterTime = document.getElementById("filterTime");
+  const filterSpecialty = document.getElementById("filterSpecialty");
 
-  Function: loadDoctorCards
-  Purpose: Fetch all doctors and display them as cards
+  if (searchBar) {
+    searchBar.addEventListener("input", filterDoctorsOnChange);
+  }
 
-    Call getDoctors() from the service layer
-    Clear the current content area
-    For each doctor returned:
-    - Create a doctor card using createDoctorCard()
-    - Append it to the content div
+  if (filterTime) {
+    filterTime.addEventListener("change", filterDoctorsOnChange);
+  }
 
-    Handle any fetch errors by logging them
+  if (filterSpecialty) {
+    filterSpecialty.addEventListener("change", filterDoctorsOnChange);
+  }
+});
 
+// Fetch and display all doctors
+async function loadDoctorCards() {
+  try {
+    const doctors = await getDoctors();
+    renderDoctorCards(doctors);
+  } catch (error) {
+    console.error("Error loading doctor cards:", error);
+  }
+}
 
-  Attach 'input' and 'change' event listeners to the search bar and filter dropdowns
-  On any input change, call filterDoctorsOnChange()
+// Filter doctors based on search and dropdown values
+async function filterDoctorsOnChange() {
+  try {
+    const name = document.getElementById("searchBar")?.value.trim() || null;
+    const time = document.getElementById("filterTime")?.value || null;
+    const specialty = document.getElementById("filterSpecialty")?.value || null;
 
+    const response = await filterDoctors(name, time, specialty);
+    const doctors = response.doctors || [];
 
-  Function: filterDoctorsOnChange
-  Purpose: Filter doctors based on name, available time, and specialty
+    if (doctors.length > 0) {
+      renderDoctorCards(doctors);
+    } else {
+      const contentDiv = document.getElementById("content");
+      contentDiv.innerHTML = "<p>No doctors found with the given filters.</p>";
+    }
+  } catch (error) {
+    console.error("Error filtering doctors:", error);
+    alert("Error filtering doctors. Please try again.");
+  }
+}
 
-    Read values from the search bar and filters
-    Normalize empty values to null
-    Call filterDoctors(name, time, specialty) from the service
+// Render a list of doctor cards
+function renderDoctorCards(doctors) {
+  const contentDiv = document.getElementById("content");
 
-    If doctors are found:
-    - Render them using createDoctorCard()
-    If no doctors match the filter:
-    - Show a message: "No doctors found with the given filters."
+  contentDiv.innerHTML = "";
 
-    Catch and display any errors with an alert
+  doctors.forEach(doctor => {
+    const doctorCard = createDoctorCard(doctor);
+    contentDiv.appendChild(doctorCard);
+  });
+}
 
+// Add a new doctor
+async function adminAddDoctor() {
+  // Collect doctor form values
+  const name = document.getElementById("doctorName").value;
+  const email = document.getElementById("doctorEmail").value;
+  const phone = document.getElementById("doctorPhone").value;
+  const password = document.getElementById("doctorPassword").value;
+  const specialty = document.getElementById("specialization").value;
 
-  Function: renderDoctorCards
-  Purpose: A helper function to render a list of doctors passed to it
+  // Collect selected availability times
+  const availability = Array.from(
+    document.querySelectorAll('input[name="availability"]:checked')
+  ).map(checkbox => checkbox.value);
 
-    Clear the content area
-    Loop through the doctors and append each card to the content area
+  // Retrieve authentication token
+  const token = localStorage.getItem("token");
 
+  if (!token) {
+    alert("Authentication token not found. Please log in again.");
+    return;
+  }
 
-  Function: adminAddDoctor
-  Purpose: Collect form data and add a new doctor to the system
+  // Build doctor object
+  const doctor = {
+    name,
+    email,
+    phone,
+    password,
+    specialty,
+    availableTime: availability.join(",")
+  };
 
-    Collect input values from the modal form
-    - Includes name, email, phone, password, specialty, and available times
+  try {
+    // Save doctor using the service
+    const response = await saveDoctor(doctor, token);
 
-    Retrieve the authentication token from localStorage
-    - If no token is found, show an alert and stop execution
+    if (response.success) {
+      alert("Doctor added successfully!");
 
-    Build a doctor object with the form values
+      // Close the modal
+      document.getElementById("modal").style.display = "none";
 
-    Call saveDoctor(doctor, token) from the service
+      // Reload the page
+      window.location.reload();
+    } else {
+      alert(response.message || "Failed to add doctor.");
+    }
+  } catch (error) {
+    console.error("Error adding doctor:", error);
+    alert("An error occurred while adding the doctor.");
+  }
+}
 
-    If save is successful:
-    - Show a success message
-    - Close the modal and reload the page
-
-    If saving fails, show an error message
-*/
+// Make adminAddDoctor accessible to modals.js
+window.adminAddDoctor = adminAddDoctor;
