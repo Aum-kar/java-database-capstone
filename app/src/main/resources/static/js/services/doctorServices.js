@@ -1,88 +1,64 @@
-
+// doctorServices.js
+// All API calls related to doctors, kept out of the page scripts.
 import { API_BASE_URL } from "../config/config.js";
 
-const DOCTOR_API = API_BASE_URL + '/doctor';
+const DOCTOR_API = API_BASE_URL + "/doctor";
 
-// Fetch all doctors
+// GET /doctor -> { doctors: [...] }
 export async function getDoctors() {
   try {
     const response = await fetch(DOCTOR_API);
     const data = await response.json();
-    return data.doctors;
+    return data.doctors || [];
   } catch (error) {
-    console.error("Error fetching doctors:", error);
+    console.error("Error :: getDoctors ::", error);
     return [];
   }
 }
 
-// Delete a doctor using ID and authentication token
+// DELETE /doctor/{id}/{token} (admin only)
 export async function deleteDoctor(id, token) {
   try {
-    const response = await fetch(`${DOCTOR_API}/${id}/${token}`, {
-      method: "DELETE"
-    });
-
+    const response = await fetch(`${DOCTOR_API}/${id}/${token}`, { method: "DELETE" });
     const data = await response.json();
-
-    return {
-      success: response.ok,
-      message: data.message
-    };
+    return { success: response.ok, message: data.message || "Something went wrong" };
   } catch (error) {
-    console.error("Error deleting doctor:", error);
-    return {
-      success: false,
-      message: "Failed to delete doctor."
-    };
+    console.error("Error :: deleteDoctor ::", error);
+    return { success: false, message: "Network error while deleting the doctor" };
   }
 }
 
-// Save a new doctor
+// POST /doctor/{token} (admin only)
 export async function saveDoctor(doctor, token) {
   try {
     const response = await fetch(`${DOCTOR_API}/${token}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(doctor)
     });
-
     const data = await response.json();
-
-    return {
-      success: response.ok,
-      message: data.message
-    };
+    return { success: response.ok, message: data.message || "Something went wrong" };
   } catch (error) {
-    console.error("Error saving doctor:", error);
-    return {
-      success: false,
-      message: error.message
-    };
+    console.error("Error :: saveDoctor ::", error);
+    return { success: false, message: "Network error while saving the doctor" };
   }
 }
 
-// Filter doctors by name, availability time, and specialty
+// GET /doctor/filter/{name}/{time}/{specialty}; "null" means "no filter"
 export async function filterDoctors(name, time, specialty) {
+  const n = name || "null";
+  const t = time || "null";
+  const s = specialty || "null";
   try {
-    const response = await fetch(
-      `${DOCTOR_API}/filter/${name}/${time}/${specialty}`,
-      {
-        method: "GET"
-      }
-    );
-
+    const response = await fetch(`${DOCTOR_API}/filter/${encodeURIComponent(n)}/${encodeURIComponent(t)}/${encodeURIComponent(s)}`);
     if (response.ok) {
-      const data = await response.json();
-      return data;
-    } else {
-      console.error("Failed to fetch doctors:", response.statusText);
-      return { doctors: [] };
+      return await response.json();
     }
+    console.error("Failed to filter doctors:", response.statusText);
+    return { doctors: [] };
   } catch (error) {
-    console.error("Error filtering doctors:", error);
-    alert("Something went wrong!");
+    console.error("Error :: filterDoctors ::", error);
+    alert("Something went wrong while filtering doctors!");
     return { doctors: [] };
   }
 }

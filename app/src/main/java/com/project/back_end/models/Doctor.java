@@ -1,21 +1,24 @@
-
 package com.project.back_end.models;
 
-import java.util.List;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ElementCollection;
-
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Healthcare provider. Stores contact details, specialty and the list of
+ * hourly slots (for example "09:00-10:00") in which the doctor sees patients.
+ */
 @Entity
 public class Doctor {
 
@@ -23,29 +26,30 @@ public class Doctor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
-    @Size(min = 3, max = 100)
+    @NotNull(message = "name cannot be null")
+    @Size(min = 3, max = 100, message = "name must be between 3 and 100 characters")
     private String name;
 
-    @NotNull
-    @Size(min = 3, max = 50)
+    @NotNull(message = "specialty cannot be null")
+    @Size(min = 3, max = 50, message = "specialty must be between 3 and 50 characters")
     private String specialty;
 
-    @NotNull
-    @Email
+    @NotNull(message = "email cannot be null")
+    @Email(message = "email must be a valid email address")
     private String email;
 
-    @NotNull
-    @Size(min = 6)
+    @NotNull(message = "password cannot be null")
+    @Size(min = 6, message = "password must be at least 6 characters long")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
-    @NotNull
-    @Pattern(regexp = "\\d{10}", message = "Phone number must be 10 digits")
+    @NotNull(message = "phone cannot be null")
+    @Pattern(regexp = "^[0-9]{10}$", message = "phone number must be exactly 10 digits")
     private String phone;
 
-    @ElementCollection
-    private List<String> availableTimes;
+    /** Available time slots, stored in the doctor_available_times collection table. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> availableTimes = new ArrayList<>();
 
     public Doctor() {
     }

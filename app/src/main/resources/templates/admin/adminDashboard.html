@@ -1,94 +1,65 @@
 <!-- adminDashboard.html -->
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link rel="icon" type="image/png"
-        th:href="@{/assets/images/logo/logo.png}" />
-
-    <title>Admin Dashboard</title>
-
-    <!-- CSS -->
-    <link rel="stylesheet" th:href="@{/assets/css/adminDashboard.css}">
-    <link rel="stylesheet" th:href="@{/assets/css/style.css}">
-
-    <!-- Common JavaScript -->
-    <script th:src="@{/js/render.js}" defer></script>
-    <script th:src="@{/js/util.js}" defer></script>
-    <script th:src="@{/js/components/header.js}" defer></script>
-    <script th:src="@{/js/components/footer.js}" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" th:href="@{/assets/images/logo/logo.png}" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" th:href="@{/assets/css/adminDashboard.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+  <script th:src="@{/js/render.js}" defer></script>
+  <script th:src="@{/js/util.js}" defer></script>
+  <script th:src="@{/js/components/header.js}" defer></script>
+  <script th:src="@{/js/components/footer.js}" defer></script>
 </head>
 
-<body>
-    <div class="container">
-        <div class="wrapper">
-
-            <!-- Header -->
-            <div id="header"></div>
-
-            <!-- Main Content -->
-            <main class="main-content">
-
-                <!-- Search Bar -->
-                <input
-                    type="text"
-                    id="searchBar"
-                    placeholder="search by doctor name"
-                />
-
-                <!-- Filter Section -->
-                <div class="filter-wrapper">
-
-                    <select id="filterTime" class="select-dropdown">
-                        <option value="">Sort by Time</option>
-                        <option value="AM">AM</option>
-                        <option value="PM">PM</option>
-                    </select>
-
-                    <select id="filterSpecialty" class="select-dropdown">
-                        <option value="">Filter by Specialty</option>
-                        <option value="Cardiologist">Cardiologist</option>
-                        <option value="Dermatologist">Dermatologist</option>
-                        <option value="Neurologist">Neurologist</option>
-                        <option value="Pediatrician">Pediatrician</option>
-                        <option value="Orthopedic">Orthopedic</option>
-                        <option value="Gynecologist">Gynecologist</option>
-                        <option value="Psychiatrist">Psychiatrist</option>
-                        <option value="Dentist">Dentist</option>
-                        <option value="Ophthalmologist">Ophthalmologist</option>
-                        <option value="Ent">ENT Specialist</option>
-                        <option value="Urologist">Urologist</option>
-                        <option value="Oncologist">Oncologist</option>
-                        <option value="Gastroenterologist">Gastroenterologist</option>
-                        <option value="General">General Physician</option>
-                    </select>
-
-                </div>
-
-                <!-- Doctor Cards -->
-                <div id="content"></div>
-
-            </main>
-
-            <!-- Footer -->
-            <div id="footer"></div>
-
+<body onload="renderContent()">
+  <div class="container">
+    <div class="wrapper">
+      <div id="header"></div>
+      <main class="main-content">
+        <input type="text" id="searchBar" class="searchBar" placeholder="Search by doctor name" />
+        <div class="filter-wrapper">
+          <select class="filter-select" id="filterTime">
+            <option value="">Sort by Time</option>
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </select>
+          <select class="filter-select" id="filterSpecialty">
+            <option value="">Filter by Specialty</option>
+            <option value="Cardiologist">Cardiologist</option>
+            <option value="Dermatologist">Dermatologist</option>
+            <option value="Neurologist">Neurologist</option>
+            <option value="Pediatrician">Pediatrician</option>
+            <option value="Orthopedist">Orthopedist</option>
+            <option value="Gynecologist">Gynecologist</option>
+            <option value="Psychiatrist">Psychiatrist</option>
+            <option value="Dentist">Dentist</option>
+            <option value="Ophthalmologist">Ophthalmologist</option>
+            <option value="Ent">ENT Specialist</option>
+            <option value="Urologist">Urologist</option>
+            <option value="Oncologist">Oncologist</option>
+            <option value="Gastroenterologist">Gastroenterologist</option>
+            <option value="General">General Physician</option>
+          </select>
         </div>
+        <div id="content"></div>
+      </main>
+      <div id="footer"></div>
     </div>
+  </div>
 
-    <!-- Modal -->
-    <div id="modal" class="modal">
-        <span id="closeModal" class="close">&times;</span>
-        <div id="modal-body"></div>
+  <!-- Add Doctor modal: filled by js/components/modals.js -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span id="closeModal" class="close">&times;</span>
+      <div id="modal-body"></div>
     </div>
+  </div>
 
-    <!-- Page-specific JavaScript -->
-    <script type="module" th:src="@{/js/adminDashboard.js}" defer></script>
-    <script type="module" th:src="@{/js/components/doctorCard.js}" defer></script>
-
+  <script type="module" th:src="@{/js/adminDashboard.js}" defer></script>
 </body>
+
 </html>

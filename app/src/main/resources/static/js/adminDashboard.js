@@ -1,135 +1,95 @@
-
+// adminDashboard.js
+// Admin dashboard: list, filter, add and delete doctors.
 import { openModal } from "./components/modals.js";
 import { getDoctors, filterDoctors, saveDoctor } from "./services/doctorServices.js";
 import { createDoctorCard } from "./components/doctorCard.js";
 
-// Open Add Doctor modal
-document.addEventListener("DOMContentLoaded", () => {
-  const addDocBtn = document.getElementById("addDocBtn");
+// Expose the modal opener for the header button rendered by header.js
+window.openModal = openModal;
 
-  if (addDocBtn) {
-    addDocBtn.addEventListener("click", () => {
-      openModal("addDoctor");
-    });
-  }
+const addDocBtn = document.getElementById("addDocBtn");
+if (addDocBtn) {
+  addDocBtn.addEventListener("click", () => openModal("addDoctor"));
+}
 
-  // Load all doctors when the page loads
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", loadDoctorCards);
+} else {
   loadDoctorCards();
+}
 
-  // Attach search and filter event listeners
-  const searchBar = document.getElementById("searchBar");
-  const filterTime = document.getElementById("filterTime");
-  const filterSpecialty = document.getElementById("filterSpecialty");
-
-  if (searchBar) {
-    searchBar.addEventListener("input", filterDoctorsOnChange);
-  }
-
-  if (filterTime) {
-    filterTime.addEventListener("change", filterDoctorsOnChange);
-  }
-
-  if (filterSpecialty) {
-    filterSpecialty.addEventListener("change", filterDoctorsOnChange);
-  }
-});
-
-// Fetch and display all doctors
+// Fetch every doctor and render one card each
 async function loadDoctorCards() {
   try {
     const doctors = await getDoctors();
     renderDoctorCards(doctors);
   } catch (error) {
-    console.error("Error loading doctor cards:", error);
+    console.error("Failed to load doctors:", error);
   }
 }
 
-// Filter doctors based on search and dropdown values
-async function filterDoctorsOnChange() {
-  try {
-    const name = document.getElementById("searchBar")?.value.trim() || null;
-    const time = document.getElementById("filterTime")?.value || null;
-    const specialty = document.getElementById("filterSpecialty")?.value || null;
+// Search bar and filters
+document.getElementById("searchBar").addEventListener("input", filterDoctorsOnChange);
+document.getElementById("filterTime").addEventListener("change", filterDoctorsOnChange);
+document.getElementById("filterSpecialty").addEventListener("change", filterDoctorsOnChange);
 
+async function filterDoctorsOnChange() {
+  const searchBar = document.getElementById("searchBar").value.trim();
+  const filterTime = document.getElementById("filterTime").value;
+  const filterSpecialty = document.getElementById("filterSpecialty").value;
+
+  const name = searchBar.length > 0 ? searchBar : null;
+  const time = filterTime.length > 0 ? filterTime : null;
+  const specialty = filterSpecialty.length > 0 ? filterSpecialty : null;
+
+  try {
     const response = await filterDoctors(name, time, specialty);
     const doctors = response.doctors || [];
-
+    const contentDiv = document.getElementById("content");
     if (doctors.length > 0) {
       renderDoctorCards(doctors);
     } else {
-      const contentDiv = document.getElementById("content");
       contentDiv.innerHTML = "<p>No doctors found with the given filters.</p>";
     }
   } catch (error) {
-    console.error("Error filtering doctors:", error);
-    alert("Error filtering doctors. Please try again.");
+    console.error("Failed to filter doctors:", error);
+    alert("An error occurred while filtering doctors.");
   }
 }
 
-// Render a list of doctor cards
+// Render a list of doctors into the content area
 function renderDoctorCards(doctors) {
   const contentDiv = document.getElementById("content");
-
   contentDiv.innerHTML = "";
-
-  doctors.forEach(doctor => {
-    const doctorCard = createDoctorCard(doctor);
-    contentDiv.appendChild(doctorCard);
+  doctors.forEach((doctor) => {
+    contentDiv.appendChild(createDoctorCard(doctor));
   });
 }
 
-// Add a new doctor
-async function adminAddDoctor() {
-  // Collect doctor form values
-  const name = document.getElementById("doctorName").value;
-  const email = document.getElementById("doctorEmail").value;
-  const phone = document.getElementById("doctorPhone").value;
-  const password = document.getElementById("doctorPassword").value;
+// Called by the Add Doctor modal's Save button (see components/modals.js)
+window.adminAddDoctor = async function () {
+  const name = document.getElementById("doctorName").value.trim();
   const specialty = document.getElementById("specialization").value;
+  const email = document.getElementById("doctorEmail").value.trim();
+  const password = document.getElementById("doctorPassword").value;
+  const phone = document.getElementById("doctorPhone").value.trim();
+  const availableTimes = Array.from(document.querySelectorAll('input[name="availability"]:checked'))
+    .map((checkbox) => checkbox.value);
 
-  // Collect selected availability times
-  const availability = Array.from(
-    document.querySelectorAll('input[name="availability"]:checked')
-  ).map(checkbox => checkbox.value);
-
-  // Retrieve authentication token
   const token = localStorage.getItem("token");
-
   if (!token) {
-    alert("Authentication token not found. Please log in again.");
+    alert("Admin session not found. Please log in again.");
     return;
   }
 
-  // Build doctor object
-  const doctor = {
-    name,
-    email,
-    phone,
-    password,
-    specialty,
-    availableTime: availability.join(",")
-  };
+  const doctor = { name, specialty, email, password, phone, availableTimes };
 
-  try {
-    // Save doctor using the service
-    const response = await saveDoctor(doctor, token);
-
-    if (response.success) {
-      alert("Doctor added successfully!");
-
-      // Close the modal
-      document.getElementById("modal").style.display = "none";
-
-      // Reload the page
-      window.location.reload();
-    } else {
-      alert(response.message || "Failed to add doctor.");
-    }
-  } catch (error) {
-    console.error("Error adding doctor:", error);
-    alert("An error occurred while adding the doctor.");
+  const { success, message } = await saveDoctor(doctor, token);
+  if (success) {
+    alert(message || "Doctor added successfully");
+    document.getElementById("modal").style.display = "none";
+    loadDoctorCards();
+  } else {
+    alert("Failed to add doctor: " + message);
   }
-}
-
-// Make adminAddDoctor accessible to modals.js
-window.adminAddDoctor = adminAddDoctor;
+};

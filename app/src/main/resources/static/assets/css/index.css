@@ -1,36 +1,59 @@
-/* this is the style sheet file for index.htlm  */
+/* index.css: style sheet for the role-selection page (index.html) */
 
+/* Global reset */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Base */
+html,
 body {
   height: 100%;
-  font-family: 'roboto', sans-serif;
+  font-family: 'Roboto', sans-serif;
 }
 
+/* Layout wrapper */
 .wrapper {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
+/* Heading */
 h2 {
   font-size: 48px;
   margin-bottom: 50px;
   color: #003e3e;
+  font-weight: bold;
   font-family: 'Alegreya', 'Roboto', sans-serif;
 }
 
+/* Main section */
+.main-content {
+  flex-grow: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background-image: url("../images/defineRole/index.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Buttons */
 button {
-  color: white;
   background-color: #015c5d;
+  color: #fff;
   border: none;
   border-radius: 12px;
-  width: 200px;
   padding: 10px 20px;
+  width: 200px;
   margin-top: 10px;
   cursor: pointer;
   font-size: 16px;
@@ -40,40 +63,22 @@ button:hover {
   background-color: #A62B1F;
 }
 
-.main-content {
-  /* Layout & Spacing */
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  padding: 40px;
-
-  /* Alignment */
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-
-  /* Background Image */
-  background-image: url('../images/defineRole/index.png'); /* Replace with your image path */
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+/* Dashboard buttons (role buttons and modal buttons) */
+.dashboard-btn {
+  background-color: #015c5d;
 }
 
 .dashboard-btn:hover {
   background-color: #003e3e;
 }
 
-/*
-.close {}
+.role-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
 
-.header {}
-
-.footer {}
-
-.input-field {}
-
-.select-dropdown {}
-
-.checkbox-group {}
-*/
+.main-content .role-btn {
+  width: 200px;
+}

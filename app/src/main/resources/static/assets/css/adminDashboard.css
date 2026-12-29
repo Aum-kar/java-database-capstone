@@ -78,3 +78,104 @@ button:hover {
     color: #A62B1F;
     background-color: #f4f4f4;
 }
+/* adminDashboard.css: style sheet for the admin dashboard (also the base for the doctor and patient dashboards) */
+
+/* Global reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Base */
+html,
+body {
+  height: 100%;
+  font-family: Arial, sans-serif;
+}
+
+/* Layout wrapper */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Section heading */
+h2 {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 50px;
+  color: #003e3e;
+}
+
+/* Main content */
+.main-content {
+  flex-grow: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  background-image: url("../images/defineRole/index.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Primary button */
+button {
+  background-color: #A62B1F;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 20px;
+  margin-top: 20px;
+  width: 200px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover {
+  background-color: #A62B1F;
+}
+
+/* Header buttons (Add Doctor, Home, Login, Sign Up) */
+.adminBtn {
+  background-color: #f4f4f4;
+  color: #333;
+  font-weight: bold;
+  width: 110px;
+  padding: 10px 0;
+  margin-top: 0;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.adminBtn:hover {
+  background-color: #f4f4f4;
+  color: #A62B1F;
+}
+
+/* Search bar and filters sit on the left above the doctor cards */
+.main-content .searchBar {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.main-content .filter-wrapper {
+  margin-bottom: 20px;
+}
+
+/* Doctor cards: left-aligned text inside centered layout */
+.doctor-info {
+  text-align: left;
+}
+
+.card-actions button {
+  width: auto;
+  margin-top: 0;
+}

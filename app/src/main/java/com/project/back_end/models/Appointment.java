@@ -1,9 +1,4 @@
-
 package com.project.back_end.models;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,10 +6,17 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Transient;
-
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+/**
+ * A scheduled one-hour meeting between a doctor and a patient.
+ * status: 0 = Scheduled, 1 = Completed.
+ */
 @Entity
 public class Appointment {
 
@@ -23,33 +25,46 @@ public class Appointment {
     private Long id;
 
     @ManyToOne
-    @NotNull
+    @NotNull(message = "doctor is required")
     private Doctor doctor;
 
     @ManyToOne
-    @NotNull
+    @NotNull(message = "patient is required")
     private Patient patient;
 
+    @NotNull(message = "appointment time is required")
     @Future(message = "Appointment time must be in the future")
     private LocalDateTime appointmentTime;
 
-    @NotNull
-    private Integer status;
+    private int status;
 
-    // No-argument constructor
     public Appointment() {
     }
 
-    // Parameterized constructor
-    public Appointment(Doctor doctor, Patient patient,
-                       LocalDateTime appointmentTime, Integer status) {
+    public Appointment(Doctor doctor, Patient patient, LocalDateTime appointmentTime, int status) {
         this.doctor = doctor;
         this.patient = patient;
         this.appointmentTime = appointmentTime;
         this.status = status;
     }
 
-    // Getters and Setters
+    /** End of the appointment: one hour after it starts. Not persisted. */
+    @Transient
+    public LocalDateTime getEndTime() {
+        return appointmentTime == null ? null : appointmentTime.plusHours(1);
+    }
+
+    /** Date part of the appointment. Not persisted. */
+    @Transient
+    public LocalDate getAppointmentDate() {
+        return appointmentTime == null ? null : appointmentTime.toLocalDate();
+    }
+
+    /** Time part of the appointment. Not persisted. */
+    @Transient
+    public LocalTime getAppointmentTimeOnly() {
+        return appointmentTime == null ? null : appointmentTime.toLocalTime();
+    }
 
     public Long getId() {
         return id;
@@ -83,28 +98,11 @@ public class Appointment {
         this.appointmentTime = appointmentTime;
     }
 
-    public Integer getStatus() {
+    public int getStatus() {
         return status;
     }
 
-    public void setStatus(Integer status) {
+    public void setStatus(int status) {
         this.status = status;
-    }
-
-    // Helper methods
-
-    @Transient
-    public LocalDateTime getEndTime() {
-        return appointmentTime.plusHours(1);
-    }
-
-    @Transient
-    public LocalDate getAppointmentDate() {
-        return appointmentTime.toLocalDate();
-    }
-
-    @Transient
-    public LocalTime getAppointmentTimeOnly() {
-        return appointmentTime.toLocalTime();
     }
 }

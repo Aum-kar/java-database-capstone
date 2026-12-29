@@ -1,165 +1,84 @@
-/*
-Import the overlay function for booking appointments from loggedPatient.js
-
-  Import the deleteDoctor API function to remove doctors (admin role) from docotrServices.js
-
-  Import function to fetch patient details (used during booking) from patientServices.js
-
-  Function to create and return a DOM element for a single doctor card
-    Create the main container for the doctor card
-    Retrieve the current user role from localStorage
-    Create a div to hold doctor information
-    Create and set the doctor’s name
-    Create and set the doctor's specialization
-    Create and set the doctor's email
-    Create and list available appointment times
-    Append all info elements to the doctor info container
-    Create a container for card action buttons
-    === ADMIN ROLE ACTIONS ===
-      Create a delete button
-      Add click handler for delete button
-     Get the admin token from localStorage
-        Call API to delete the doctor
-        Show result and remove card if successful
-      Add delete button to actions container
-   
-    === PATIENT (NOT LOGGED-IN) ROLE ACTIONS ===
-      Create a book now button
-      Alert patient to log in before booking
-      Add button to actions container
-  
-    === LOGGED-IN PATIENT ROLE ACTIONS === 
-      Create a book now button
-      Handle booking logic for logged-in patient   
-        Redirect if token not available
-        Fetch patient data with token
-        Show booking overlay UI with doctor and patient info
-      Add button to actions container
-   
-  Append doctor info and action buttons to the car
-  Return the complete doctor card element
-*/
-
-
-import { showBookingOverlay } from '../loggedPatient.js';
-import { deleteDoctor } from '../services/doctorServices.js';
-import { getPatientData } from '../services/patientServices.js';
+// doctorCard.js
+// Builds the card used on the admin and patient dashboards for one doctor.
+import { deleteDoctor } from "../services/doctorServices.js";
+import { getPatientData } from "../services/patientServices.js";
 
 export function createDoctorCard(doctor) {
+  const card = document.createElement("div");
+  card.classList.add("doctor-card");
 
-    // Create the main doctor card
-    const card = document.createElement("div");
-    card.classList.add("doctor-card");
+  const role = localStorage.getItem("userRole");
 
-    // Retrieve current user role
-    const role = localStorage.getItem("role");
+  // Doctor information
+  const infoDiv = document.createElement("div");
+  infoDiv.classList.add("doctor-info");
 
-    // Doctor information container
-    const doctorInfo = document.createElement("div");
-    doctorInfo.classList.add("doctor-info");
+  const name = document.createElement("h3");
+  name.textContent = doctor.name;
 
-    // Doctor name
-    const name = document.createElement("h3");
-    name.textContent = doctor.name;
+  const specialization = document.createElement("p");
+  specialization.textContent = `Specialty: ${doctor.specialty}`;
 
-    // Doctor specialization
-    const specialization = document.createElement("p");
-    specialization.textContent = `Specialization: ${doctor.specialty}`;
+  const email = document.createElement("p");
+  email.textContent = `Email: ${doctor.email}`;
 
-    // Doctor email
-    const email = document.createElement("p");
-    email.textContent = `Email: ${doctor.email}`;
+  const availability = document.createElement("p");
+  const times = Array.isArray(doctor.availableTimes) ? doctor.availableTimes : [];
+  availability.textContent = `Available: ${times.length ? times.join(", ") : "not set"}`;
 
-    // Available appointment times
-    const availability = document.createElement("p");
-    availability.textContent =
-        `Available Times: ${doctor.availableTimes.join(", ")}`;
+  infoDiv.appendChild(name);
+  infoDiv.appendChild(specialization);
+  infoDiv.appendChild(email);
+  infoDiv.appendChild(availability);
 
-    // Append doctor details
-    doctorInfo.appendChild(name);
-    doctorInfo.appendChild(specialization);
-    doctorInfo.appendChild(email);
-    doctorInfo.appendChild(availability);
+  // Action buttons depend on who is looking at the card
+  const actionsDiv = document.createElement("div");
+  actionsDiv.classList.add("card-actions");
 
-    // Action buttons container
-    const actions = document.createElement("div");
-    actions.classList.add("doctor-actions");
+  if (role === "admin") {
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Delete";
+    removeBtn.addEventListener("click", async () => {
+      if (!confirm(`Delete ${doctor.name}?`)) return;
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("Please log in as admin first.");
+        return;
+      }
+      const { success, message } = await deleteDoctor(doctor.id, token);
+      alert(message);
+      if (success) card.remove();
+    });
+    actionsDiv.appendChild(removeBtn);
+  } else if (role === "patient") {
+    const bookNow = document.createElement("button");
+    bookNow.textContent = "Book Now";
+    bookNow.addEventListener("click", () => {
+      alert("Patient needs to login first.");
+    });
+    actionsDiv.appendChild(bookNow);
+  } else if (role === "loggedPatient") {
+    const bookNow = document.createElement("button");
+    bookNow.textContent = "Book Now";
+    bookNow.addEventListener("click", async (e) => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/pages/patientDashboard.html";
+        return;
+      }
+      const patientData = await getPatientData(token);
+      if (!patientData) {
+        alert("Could not load your details. Please log in again.");
+        return;
+      }
+      // Loaded on demand: loggedPatient.js is the page module of the logged-in dashboard.
+      const { showBookingOverlay } = await import("../loggedPatient.js");
+      showBookingOverlay(e, doctor, patientData);
+    });
+    actionsDiv.appendChild(bookNow);
+  }
 
-
-    // ========== ADMIN ROLE ACTIONS ==========
-    if (role === "admin") {
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete Doctor";
-
-        deleteButton.addEventListener("click", async () => {
-
-            const token = localStorage.getItem("token");
-
-            const { success, message } =
-                await deleteDoctor(doctor.id, token);
-
-            if (success) {
-                alert("Doctor deleted successfully!");
-                card.remove();
-            } else {
-                alert("Failed to delete doctor: " + message);
-            }
-        });
-
-        actions.appendChild(deleteButton);
-    }
-
-
-    // ========== PATIENT (NOT LOGGED-IN) ROLE ACTIONS ==========
-    else if (role === "patient" || !role) {
-
-        const bookButton = document.createElement("button");
-        bookButton.textContent = "Book Now";
-
-        bookButton.addEventListener("click", () => {
-            alert("Please log in to book an appointment.");
-        });
-
-        actions.appendChild(bookButton);
-    }
-
-
-    // ========== LOGGED-IN PATIENT ROLE ACTIONS ==========
-    else if (role === "loggedPatient") {
-
-        const bookButton = document.createElement("button");
-        bookButton.textContent = "Book Now";
-
-        bookButton.addEventListener("click", async (e) => {
-
-            const token = localStorage.getItem("token");
-
-            if (!token) {
-                alert("Please log in to book an appointment.");
-                window.location.href = "/login.html";
-                return;
-            }
-
-            // Fetch patient details
-            const patient = await getPatientData(token);
-
-            if (!patient) {
-                alert("Unable to retrieve patient details. Please log in again.");
-                return;
-            }
-
-            // Show booking overlay
-            showBookingOverlay(e, doctor, patient);
-        });
-
-        actions.appendChild(bookButton);
-    }
-
-    // Append information and actions to card
-    card.appendChild(doctorInfo);
-    card.appendChild(actions);
-
-    // Return completed doctor card
-    return card;
+  card.appendChild(infoDiv);
+  card.appendChild(actionsDiv);
+  return card;
 }

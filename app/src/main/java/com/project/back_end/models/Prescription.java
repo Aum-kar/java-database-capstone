@@ -1,47 +1,47 @@
-
 package com.project.back_end.models;
-
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Medication instructions issued by a doctor for an appointment.
+ * Stored as a document in the MongoDB "prescriptions" collection.
+ */
 @Document(collection = "prescriptions")
 public class Prescription {
 
     @Id
     private String id;
 
-    @NotNull
-    @Size(min = 3, max = 100)
+    @NotNull(message = "patient name cannot be null")
+    @Size(min = 3, max = 100, message = "patient name must be between 3 and 100 characters")
     private String patientName;
 
-    @NotNull
+    @NotNull(message = "appointment id cannot be null")
     private Long appointmentId;
 
-    @NotNull
-    @Size(min = 3, max = 100)
+    @NotNull(message = "medication cannot be null")
+    @Size(min = 3, max = 100, message = "medication must be between 3 and 100 characters")
     private String medication;
 
-    @NotNull
-    @Size(min = 3, max = 20)
+    @NotNull(message = "dosage cannot be null")
+    @Size(min = 3, max = 20, message = "dosage must be between 3 and 20 characters")
     private String dosage;
 
-    @Size(max = 200)
+    @Size(max = 200, message = "doctor notes must not exceed 200 characters")
     private String doctorNotes;
 
     public Prescription() {
     }
 
-    public Prescription(String patientName, Long appointmentId,
-                        String medication, String dosage,
-                        String doctorNotes) {
+    public Prescription(String patientName, String medication, String dosage, String doctorNotes, Long appointmentId) {
         this.patientName = patientName;
-        this.appointmentId = appointmentId;
         this.medication = medication;
         this.dosage = dosage;
         this.doctorNotes = doctorNotes;
+        this.appointmentId = appointmentId;
     }
 
     public String getId() {

@@ -1,131 +1,79 @@
-
+// doctorDashboard.js
+// Doctor dashboard: the day's appointments, searchable by patient name and by date.
 import { getAllAppointments } from "./services/appointmentRecordService.js";
 import { createPatientRow } from "./components/patientRows.js";
 
-// Get the table body
-const patientTableBody = document.getElementById("patientTableBody");
-
-// Initialize selected date
-let selectedDate = new Date().toLocaleDateString("en-CA");
-
-// Get authentication token
+const tableBody = document.getElementById("patientTableBody");
 const token = localStorage.getItem("token");
-
-// Initialize patient name filter
+let selectedDate = todayAsString();
 let patientName = null;
 
-// Search bar event listener
-const searchBar = document.getElementById("searchBar");
-
-if (searchBar) {
-  searchBar.addEventListener("input", () => {
-    const searchValue = searchBar.value.trim();
-
-    if (searchValue) {
-      patientName = searchValue;
-    } else {
-      patientName = "null";
-    }
-
-    loadAppointments();
-  });
-}
-
-// Today's appointments button
-const todayButton = document.getElementById("todayButton");
-
-if (todayButton) {
-  todayButton.addEventListener("click", () => {
-    selectedDate = new Date().toLocaleDateString("en-CA");
-
-    const datePicker = document.getElementById("datePicker");
-
-    if (datePicker) {
-      datePicker.value = selectedDate;
-    }
-
-    loadAppointments();
-  });
-}
-
-// Date picker event listener
 const datePicker = document.getElementById("datePicker");
+if (datePicker) datePicker.value = selectedDate;
 
+// Search by patient name
+document.getElementById("searchBar").addEventListener("input", (e) => {
+  const value = e.target.value.trim();
+  patientName = value.length > 0 ? value : null;
+  loadAppointments();
+});
+
+// Back to today's appointments
+document.getElementById("todayButton").addEventListener("click", () => {
+  selectedDate = todayAsString();
+  if (datePicker) datePicker.value = selectedDate;
+  loadAppointments();
+});
+
+// Any other date
 if (datePicker) {
-  datePicker.addEventListener("change", () => {
-    selectedDate = datePicker.value;
-    loadAppointments();
+  datePicker.addEventListener("change", (e) => {
+    if (e.target.value) {
+      selectedDate = e.target.value;
+      loadAppointments();
+    }
   });
 }
 
-// Load and display appointments
+// Fetch the appointments for the selected date (and optional patient name) and render the table
 async function loadAppointments() {
   try {
-    // Fetch appointments from the backend
-    const appointments = await getAllAppointments(
-      selectedDate,
-      patientName,
-      token
-    );
+    const response = await getAllAppointments(selectedDate, patientName || "null", token);
+    const appointments = response.appointments || [];
+    tableBody.innerHTML = "";
 
-    // Clear existing table rows
-    patientTableBody.innerHTML = "";
-
-    // Display message if no appointments are found
-    if (!appointments || appointments.length === 0) {
-      patientTableBody.innerHTML = `
-        <tr>
-          <td colspan="5">No Appointments found for today.</td>
-        </tr>
-      `;
+    if (appointments.length === 0) {
+      tableBody.innerHTML = `<tr><td colspan="5" class="noPatientRecord">No Appointments found for ${selectedDate}.</td></tr>`;
       return;
     }
 
-    // Render appointment rows
-    appointments.forEach(appointment => {
-      // Construct patient object
+    appointments.forEach((appointment) => {
       const patient = {
         id: appointment.patientId,
         name: appointment.patientName,
         phone: appointment.patientPhone,
         email: appointment.patientEmail
       };
-
-      // Create patient row
-      const row = createPatientRow(
-        patient,
-        appointment.id,
-        appointment.doctorId
-      );
-
-      // Append row to table
-      patientTableBody.appendChild(row);
+      tableBody.appendChild(createPatientRow(patient, appointment.id, appointment.doctorId));
     });
-
   } catch (error) {
     console.error("Error loading appointments:", error);
-
-    patientTableBody.innerHTML = `
-      <tr>
-        <td colspan="5">Error loading appointments. Try again later.</td>
-      </tr>
-    `;
+    tableBody.innerHTML = `<tr><td colspan="5" class="noPatientRecord">Error loading appointments. Try again later.</td></tr>`;
   }
 }
 
-// Initialize dashboard when DOM is fully loaded
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof renderContent === "function") {
-    renderContent();
-  }
+function todayAsString() {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${day}`;
+}
 
-  // Set today's date in the date picker
-  const datePicker = document.getElementById("datePicker");
-
-  if (datePicker) {
-    datePicker.value = selectedDate;
-  }
-
-  // Load today's appointments
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof renderContent === "function") renderContent();
+    loadAppointments();
+  });
+} else {
   loadAppointments();
-});
+}

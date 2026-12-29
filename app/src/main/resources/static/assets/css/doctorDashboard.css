@@ -1,191 +1,107 @@
-/* This is the style sheet for the doctorDashboard.html */
+/* doctorDashboard.css: style sheet for the doctor dashboard and the patient record tables */
 
-/* Global Reset */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-/* Base HTML and Body */
-html,
-body {
-    height: 100%;
-    font-family: Arial, sans-serif;
-}
-
-/* Main Layout Wrapper */
-.wrapper {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-/* Main Content */
-.main-content {
-    flex-grow: 1;
-    padding: 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-/* Search Bar */
-#searchBar {
-    width: 80%;
-    max-width: 500px;
-    padding: 12px 15px;
-    margin-bottom: 20px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 16px;
-}
-
-/* Filter Section */
-.filter-section {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-/* Table Header */
+/* Table header */
 .table-header {
-    font-size: 24px;
-    color: #015c5d;
-    margin-bottom: 30px;
-    margin-right: 0;
+  font-size: 24px;
+  color: #015c5d;
+  margin-bottom: 30px;
+  margin-right: 0;
 }
 
-/* Table Styling */
+/* Table */
 table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: sans-serif;
-    margin-top: 20px;
+  width: 100%;
+  border-collapse: collapse;
+  font-family: sans-serif;
+  margin-top: 20px;
+  background-color: #ffffffc0;
 }
 
-/* Table Head */
 thead {
-    background-color: #33333310;
-    color: #fff;
+  background-color: #015c5d;
+  color: #fff;
 }
 
-/* Table Cells */
+.table-header th {
+  color: #fff;
+  font-size: 16px;
+}
+
 td,
 th {
-    padding: 12px 16px;
-    text-align: center;
-    border-bottom: 1px solid #ddd;
+  padding: 12px 16px;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
 }
 
-/* Even Table Rows */
+/* Alternating rows */
 tbody tr:nth-child(even) {
-    background-color: #f9f9f959;
+  background-color: #f9f9f959;
 }
 
-/* Odd Table Rows */
 tbody tr:nth-child(odd) {
-    background-color: #ffffffc0;
+  background-color: #ffffffc0;
 }
 
-/* Table Row Hover */
 tbody tr:hover {
-    background-color: #015c5d39;
+  background-color: #015c5d39;
 }
 
-/* Prescription Button */
+/* Clickable patient id */
+.patient-id {
+  cursor: pointer;
+  color: #015c5d;
+  font-weight: bold;
+}
+
+/* Prescription icon button */
 .prescription-btn {
-    width: 30px;
-    height: 30px;
-    cursor: pointer;
-    transition: transform 0.2s ease, filter 0.2s ease;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-/* Prescription Button Hover */
 .prescription-btn:hover {
-    transform: scale(1.1);
-    filter: brightness(1.2);
+  transform: scale(1.1);
+  filter: brightness(1.2);
 }
 
-/* Prescription Button Active */
 .prescription-btn:active {
-    transform: scale(0.95);
+  transform: scale(0.95);
 }
 
-/* No Patient Record Message */
+/* No record message */
 .noPatientRecord {
-    font-size: 16px;
-    font-style: italic;
-    color: grey;
+  font-size: 16px;
+  font-style: italic;
+  color: grey;
 }
 
-/* Today's Appointments Button */
+/* Today button */
 .today-btn {
-    margin-right: 10px;
-    padding: 10px;
-    background-color: #015c5d;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  margin-right: 10px;
+  margin-top: 0;
+  padding: 10px;
+  width: auto;
+  white-space: nowrap;
+  background-color: #015c5d;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
-/* Today's Appointments Button Hover */
 .today-btn:hover {
-    background-color: #017d7e;
+  background-color: #003e3e;
 }
 
-/* Date Picker */
+/* Date picker */
 .date-picker {
-    margin-left: 10px;
-    margin-top: 13px;
-    border-radius: 8px;
-    padding: 10px;
-    height: 30px;
-}
-
-/* Responsive Design */
-@media screen and (max-width: 768px) {
-    .main-content {
-        padding: 20px;
-    }
-
-    table {
-        font-size: 14px;
-    }
-
-    td,
-    th {
-        padding: 8px;
-    }
-
-    #searchBar {
-        width: 100%;
-    }
-
-    .filter-section {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .today-btn {
-        margin-right: 0;
-    }
-
-    .date-picker {
-        margin-left: 0;
-    }
-}
-
-@media screen and (max-width: 480px) {
-    .main-content {
-        padding: 10px;
-        overflow-x: auto;
-    }
-
-    table {
-        min-width: 600px;
-    }
+  margin-left: 10px;
+  margin-top: 0;
+  border-radius: 8px;
+  padding: 10px;
+  height: 42px;
+  width: auto;
 }

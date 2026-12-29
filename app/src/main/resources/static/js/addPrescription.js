@@ -71,10 +71,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const { success, message } = await savePrescription(prescription, token);
 
     if (success) {
-      alert("✅ Prescription saved successfully.");
+      alert("Prescription saved successfully.");
       selectRole('doctor');
     } else {
-      alert("❌ Failed to save prescription. " + message);
+      alert("Failed to save prescription. " + message);
     }
   });
 });

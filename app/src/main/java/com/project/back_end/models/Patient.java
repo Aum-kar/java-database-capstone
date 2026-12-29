@@ -1,16 +1,18 @@
-
 package com.project.back_end.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
+/**
+ * A patient who registers, logs in and books appointments with doctors.
+ */
 @Entity
 public class Patient {
 
@@ -18,24 +20,25 @@ public class Patient {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
-    @Size(min = 3, max = 100)
+    @NotNull(message = "name cannot be null")
+    @Size(min = 3, max = 100, message = "name must be between 3 and 100 characters")
     private String name;
 
-    @NotNull
-    @Email
+    @NotNull(message = "email cannot be null")
+    @Email(message = "email must be a valid email address")
     private String email;
 
-    @NotNull
-    @Size(min = 6)
+    @NotNull(message = "password cannot be null")
+    @Size(min = 6, message = "password must be at least 6 characters long")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
-    @NotNull
-    @Pattern(regexp = "\\d{10}")
+    @NotNull(message = "phone cannot be null")
+    @Pattern(regexp = "^[0-9]{10}$", message = "phone number must be exactly 10 digits")
     private String phone;
 
-    @NotNull
-    @Size(max = 255)
+    @NotNull(message = "address cannot be null")
+    @Size(max = 255, message = "address must not exceed 255 characters")
     private String address;
 
     public Patient() {

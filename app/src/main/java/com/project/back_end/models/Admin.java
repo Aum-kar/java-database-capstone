@@ -1,15 +1,16 @@
-
 package com.project.back_end.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-
 import jakarta.validation.constraints.NotNull;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
+/**
+ * System administrator of the Smart Clinic Management System.
+ * Admins log in with a username and password and manage doctors.
+ */
 @Entity
 public class Admin {
 
@@ -17,24 +18,20 @@ public class Admin {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Username cannot be null")
+    @NotNull(message = "username cannot be null")
     private String username;
 
-    @NotNull(message = "Password cannot be null")
+    @NotNull(message = "password cannot be null")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
-    // No-argument constructor
     public Admin() {
     }
 
-    // Parameterized constructor
     public Admin(String username, String password) {
         this.username = username;
         this.password = password;
     }
-
-    // Getters and Setters
 
     public Long getId() {
         return id;
