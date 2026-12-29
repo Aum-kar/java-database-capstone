@@ -1,0 +1,51 @@
+# Full stack for local use: Spring Boot app + MySQL (cms) + MongoDB (prescriptions).
+#   docker compose up -d --build
+# Then load the sample data and stored procedures from the db/ folder (see README.md).
+name: smart-clinic
+
+services:
+  app:
+    build:
+      context: ./app
+    image: smart-clinic-backend
+    container_name: smart-clinic
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/prescriptions
+      JWT_SECRET: ${JWT_SECRET:-change-me-for-anything-but-local-tests}
+
+  mysql:
+    image: mysql:8.0
+    container_name: smart-clinic-mysql
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cms
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongodb:
+    image: mongo:6.0
+    container_name: smart-clinic-mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
